@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retinal Blue Light Hazard (BLH) Correction Matrix</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .language-btn {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: none;
+            background-color: #a8e6cf;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1 0 auto;
+            min-width: 80px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .language-btn:hover {
+            background-color: #8fd3b4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .language-btn.active {
+            background-color: #5cb89f;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .calculator-section {
+            width: 100%;
+        }
+        
+        .matrix-section {
+            width: 100%;
+        }
+        
+        #plot {
+            width: 100%;
+            height: 500px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .input-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .results {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .result-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .result-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .result-value {
+            font-size: 18px;
+            color: #e74c3c;
+        }
+        
+        .percentage {
+            color: #27ae60;
+            font-style: italic;
+        }
+        
+        .controls {
+            margin: 25px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+        
+        .opacity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .opacity-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .info {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, #e3f2fd, #bbdefb);
+            border-left: 6px solid #2196F3;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(33, 150, 243, 0.1);
+        }
+        
+        .info h3 {
+            color: #1565C0;
+            margin-top: 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .k-value-display {
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .k-value-green {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .k-value-red {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        @media (min-width: 768px) {
+            .content-wrapper {
+                flex-direction: row;
+            }
+            
+            .calculator-section {
+                flex: 1;
+                min-width: 300px;
+            }
+            
+            .matrix-section {
+                flex: 2;
+                min-width: 600px;
+            }
+            
+            #plot {
+                height: 600px;
+            }
+            
+            .controls {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .control-group {
+                min-width: 180px;
+                max-width: 300px;
+            }
+            
+            .language-selector {
+                flex-wrap: nowrap;
+                gap: 10px;
+            }
+            
+            .language-btn {
+                min-width: auto;
+                flex: 0 1 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="main-title">Retinal Blue Light Hazard (BLH) Correction Matrix</h1>
+        
+        <div class="language-selector">
+            <button class="language-btn active" data-lang="en">English</button>
+            <button class="language-btn" data-lang="zh">中文</button>
+            <button class="language-btn" data-lang="ja">日本語</button>
+            <button class="language-btn" data-lang="ko">한국어</button>
+            <button class="language-btn" data-lang="fr">Français</button>
+            <button class="language-btn" data-lang="ru">Русский</button>
+        </div>
+        
+        <div class="subtitle" id="subtitle">Age (A:0-80 years) × Illuminance (I:0-1000 lx) × Refractive Error (R:-12D to +6D)</div>
+        
+        <div class="content-wrapper">
+            <div class="calculator-section">
+                <div class="input-section">
+                    <div class="input-group">
+                        <label id="ethnicity-label">Ethnicity:</label>
+                        <select id="ethnicity">
+                            <option value="east_asian">East Asian</option>
+                            <option value="caucasian">Caucasian</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label id="age-label">Parameter a (Age):</label>
+                        <input type="number" id="a" step="any" placeholder="Enter value for age parameter a">
+                    </div>
+                    <div class="input-group">
+                        <label id="illuminance-label">Illuminance I (lx):</label>
+                        <input type="number" id="I" step="any" placeholder="Enter illuminance value I">
+                    </div>
+                    <div class="input-group">
+                        <label id="refractive-label">Refractive State R (D):</label>
+                        <input type="number" id="R" step="any" placeholder="Enter refractive state value R">
+                    </div>
+                    <button id="calculate">Calculate Correction Coefficient</button>
+                    <div id="k-display" class="hidden"></div>
+                </div>
+                
+                <div id="results" class="results hidden">
+                    <div class="result-item">
+                        <div class="result-title" id="kT-title">Ocular Transmittance Correction Coefficient <i>k<sub>T</sub></i>:</div>
+                        <div class="result-value" id="kT-value"></div>
+                        <div class="percentage" id="kT-percentage"></div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-title" id="kp-title">Pupil Diameter Correction Coefficient <i>k<sub>P</sub></i>:</div>
+                        <div class="result-value" id="kp-value"></div>
+                        <div class="percentage" id="kp-percentage"></div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-title" id="kR-title">Retina Absorption Correction Coefficient <i>k<sub>R</sub></i>:</div>
+                        <div class="result-value" id="kR-value"></div>
+                        <div class="percentage" id="kR-percentage"></div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-title" id="k-title">Total BLH Correction Coefficient <i>k</i>:</div>
+                        <div class="result-value" id="k-value"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="matrix-section">
+                <div id="plot"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label id="view-label">View Angle</label>
+                <select id="view-select">
+                    <option value="perspective">Perspective</option>
+                    <option value="top">Top View</option>
+                    <option value="side">Side View</option>
+                    <option value="front">Front View</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label id="color-label">Color Scheme</label>
+                <select id="color-scale">
+                    <option value="Extended" selected>Extended Color Scheme</option>
+                    <option value="Viridis">Viridis</option>
+                    <option value="Plasma">Plasma</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label id="size-label">Point Size</label>
+                <select id="point-size">
+                    <option value="2">Small</option>
+                    <option value="4" selected>Medium</option>
+                    <option value="6">Large</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label id="opacity-label">Opacity</label>
+                <div class="opacity-control">
+                    <input type="range" id="opacity-slider" min="0.1" max="1.0" step="0.1" value="0.5">
+                    <span class="opacity-value" id="opacity-value">50%</span>
+                </div>
+            </div>
+            <button id="update-btn">Update View</button>
+        </div>
+        
+        <div class="info">
+            <h3 id="info-title">Instructions:</h3>
+            <p id="info-1">1. Enter age, illuminance, and refractive error values in the calculator to compute the correction coefficient <i>k</i></p>
+            <p id="info-2">2. The calculated point will be highlighted with a pulsing marker in the 3D matrix</p>
+            <p id="info-3">3. The view automatically rotates smoothly. Auto-rotation stops when you interact with the visualization</p>
+            <p id="info-4">4. Use mouse drag to rotate, mouse wheel to zoom, and right-click drag to pan</p>
+            <p id="info-5">5. Use the controls above to adjust display parameters</p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let autoRotateInterval;
+        let isAutoRotating = false;
+        let rotationSpeed = 0.5;
+        let currentHighlightPoint = null;
+        let plotData = null;
+        
+        // Translations dictionary with all UI elements
+        const translations = {
+            en: {
+                title: "Retinal Blue Light Hazard (BLH) Correction Matrix",
+                subtitle: "Age (A:0-80 years) × Illuminance (I:0-1000 lx) × Refractive Error (R:-12D to +6D)",
+                ethnicityLabel: "Ethnicity",
+                eastAsian: "East Asian",
+                caucasian: "Caucasian",
+                ageLabel: "Parameter a (Age)",
+                illuminanceLabel: "Illuminance I (lx)",
+                refractiveLabel: "Refractive State R (D)",
+                calculateBtn: "Calculate Correction Coefficient",
+                kTTitle: "Ocular Transmittance Correction Coefficient <i>k<sub>T</sub></i>",
+                kPTitle: "Pupil Diameter Correction Coefficient <i>k<sub>P</sub></i>",
+                kRTitle: "Retina Absorption Correction Coefficient <i>k<sub>R</sub></i>",
+                kTitle: "Total BLH Correction Coefficient <i>k</i>",
+                viewLabel: "View Angle",
+                colorLabel: "Color Scheme",
+                sizeLabel: "Point Size",
+                opacityLabel: "Opacity",
+                updateBtn: "Update View",
+                infoTitle: "Instructions:",
+                info1: "1. Enter age, illuminance, and refractive error values in the calculator to compute the correction coefficient <i>k</i>",
+                info2: "2. The calculated point will be highlighted with a pulsing marker in the 3D matrix",
+                info3: "3. The view automatically rotates smoothly. Auto-rotation stops when you interact with the visualization",
+                info4: "4. Use mouse drag to rotate, mouse wheel to zoom, and right-click drag to pan",
+                info5: "5. Use the controls above to adjust display parameters",
+                perspective: "Perspective",
+                top: "Top View",
+                side: "Side View",
+                front: "Front View",
+                extended: "Extended Color Scheme",
+                viridis: "Viridis",
+                plasma: "Plasma",
+                small: "Small",
+                medium: "Medium",
+                large: "Large",
+                xAxis: "Age (years)",
+                yAxis: "Illuminance (lx)",
+                zAxis: "Refractive Error (D)",
+                colorbarTitle: "Correction Value",
+                rangeLabel: "Range",
+                plotTitle: "Retinal Blue Light Hazard Correction Matrix"
+            },
+            zh: {
+                title: "视网膜蓝光危害(BLH)修正矩阵",
+                subtitle: "年龄(A:0-80岁) × 照度(I:0-1000勒克斯) × 屈光不正(R:-12D到+6D)",
+                ethnicityLabel: "人种",
+                eastAsian: "东亚人种",
+                caucasian: "高加索人种",
+                ageLabel: "参数a(年龄)",
+                illuminanceLabel: "照度I(勒克斯)",
+                refractiveLabel: "屈光状态R(D)",
+                calculateBtn: "计算修正系数",
+                kTTitle: "眼透射率修正系数 <i>k<sub>T</sub></i>",
+                kPTitle: "瞳孔直径修正系数 <i>k<sub>P</sub></i>",
+                kRTitle: "视网膜吸收修正系数 <i>k<sub>R</sub></i>",
+                kTitle: "总BLH修正系数 <i>k</i>",
+                viewLabel: "视角",
+                colorLabel: "色彩方案",
+                sizeLabel: "点大小",
+                opacityLabel: "透明度",
+                updateBtn: "更新视图",
+                infoTitle: "使用说明:",
+                info1: "1. 在计算器中输入年龄、照度和屈光状态值以计算修正系数 <i>k</i>",
+                info2: "2. 计算出的点将在3D矩阵中用闪烁标记突出显示",
+                info3: "3. 视图会自动平滑旋转。当您与可视化交互时，自动旋转将停止",
+                info4: "4. 使用鼠标拖拽旋转，滚轮缩放，右键拖拽平移",
+                info5: "5. 使用上方控件调整显示参数",
+                perspective: "透视视角",
+                top: "俯视图",
+                side: "侧视图",
+                front: "前视图",
+                extended: "扩展色彩方案",
+                viridis: "Viridis",
+                plasma: "Plasma",
+                small: "小",
+                medium: "中",
+                large: "大",
+                xAxis: "年龄 (岁)",
+                yAxis: "照度 (勒克斯)",
+                zAxis: "屈光不正 (D)",
+                colorbarTitle: "修正值",
+                rangeLabel: "范围",
+                plotTitle: "视网膜蓝光危害修正矩阵"
+            },
+            ja: {
+                title: "網膜ブルーライトハザード(BLH)補正マトリックス",
+                subtitle: "年齢(A:0-80歳) × 照度(I:0-1000ルクス) × 屈折異常(R:-12Dから+6D)",
+                ethnicityLabel: "人種",
+                eastAsian: "東アジア人種",
+                caucasian: "コーカソイド",
+                ageLabel: "パラメータa(年齢)",
+                illuminanceLabel: "照度I(ルクス)",
+                refractiveLabel: "屈折状態R(D)",
+                calculateBtn: "補正係数を計算",
+                kTTitle: "眼透過率補正係数 <i>k<sub>T</sub></i>",
+                kPTitle: "瞳孔直径補正係数 <i>k<sub>P</sub></i>",
+                kRTitle: "網膜吸収補正係数 <i>k<sub>R</sub></i>",
+                kTitle: "総BLH補正係数 <i>k</i>",
+                viewLabel: "視点角度",
+                colorLabel: "カラースキーム",
+                sizeLabel: "ポイントサイズ",
+                opacityLabel: "不透明度",
+                updateBtn: "ビュー更新",
+                infoTitle: "使用方法:",
+                info1: "1. 計算機で年齢、照度、屈折状態の値を入力して補正係数 <i>k</i> を計算します",
+                info2: "2. 計算されたポイントは3Dマトリックスで点滅マーカーで強調表示されます",
+                info3: "3. ビューは自動的にスムーズに回転します。視覚化を操作すると自動回転が停止します",
+                info4: "4. マウスドラッグで回転、マウスホイールでズーム、右クリックドラッグでパンします",
+                info5: "5. 上記のコントロールを使用して表示パラメータを調整します",
+                perspective: "パースペクティブ",
+                top: "トップビュー",
+                side: "サイドビュー",
+                front: "フロントビュー",
+                extended: "拡張カラースキーム",
+                viridis: "Viridis",
+                plasma: "Plasma",
+                small: "小",
+                medium: "中",
+                large: "大",
+                xAxis: "年齢 (歳)",
+                yAxis: "照度 (ルクス)",
+                zAxis: "屈折異常 (D)",
+                colorbarTitle: "補正値",
+                rangeLabel: "範囲",
+                plotTitle: "網膜ブルーライトハザード補正マトリックス"
+            },
+            ko: {
+                title: "망막 블루 라이트 위험(BLH) 보정 매트릭스",
+                subtitle: "나이(A:0-80세) × 조도(I:0-1000럭스) × 굴절 오류(R:-12D ~ +6D)",
+                ethnicityLabel: "인종",
+                eastAsian: "동아시아인",
+                caucasian: "코카서스인",
+                ageLabel: "매개변수a(나이)",
+                illuminanceLabel: "조도I(럭스)",
+                refractiveLabel: "굴절 상태R(D)",
+                calculateBtn: "보정 계수 계산",
+                kTTitle: "안구 투과율 보정 계수 <i>k<sub>T</sub></i>",
+                kPTitle: "동공 직경 보정 계수 <i>k<sub>P</sub></i>",
+                kRTitle: "망막 흡수 보정 계수 <i>k<sub>R</sub></i>",
+                kTitle: "총 BLH 보정 계수 <i>k</i>",
+                viewLabel: "시야 각도",
+                colorLabel: "색상 구성표",
+                sizeLabel: "점 크기",
+                opacityLabel: "불투명도",
+                updateBtn: "뷰 업데이트",
+                infoTitle: "사용 방법:",
+                info1: "1. 계산기에서 나이, 조도 및 굴절 상태 값을 입력하여 보정 계수 <i>k</i>를 계산합니다",
+                info2: "2. 계산된 포인트는 3D 매트릭스에서 깜박이는 마커로 강조 표시됩니다",
+                info3: "3. 뷰가 자동으로 부드럽게 회전합니다. 시각화와 상호 작용하면 자동 회전이 중지됩니다",
+                info4: "4. 마우스 드래그로 회전, 마우스 휠로 확대/축소, 오른쪽 클릭 드래그로 이동합니다",
+                info5: "5. 위의 컨트롤을 사용하여 표시 매개 변수를 조정합니다",
+                perspective: "원근법",
+                top: "탑 뷰",
+                side: "사이드 뷰",
+                front: "프론트 뷰",
+                extended: "확장 색상 구성표",
+                viridis: "Viridis",
+                plasma: "Plasma",
+                small: "작음",
+                medium: "중간",
+                large: "큼",
+                xAxis: "나이 (세)",
+                yAxis: "조도 (럭스)",
+                zAxis: "굴절 오류 (D)",
+                colorbarTitle: "보정 값",
+                rangeLabel: "범위",
+                plotTitle: "망막 블루 라이트 위험 보정 매트릭스"
+            },
+            ru: {
+                title: "Матрица коррекции опасности синего света для сетчатки (BLH)",
+                subtitle: "Возраст (A:0-80 лет) × Освещенность (I:0-1000 лк) × Рефракционная ошибка (R:-12D до +6D)",
+                ethnicityLabel: "Этническая принадлежность",
+                eastAsian: "Восточноазиатская",
+                caucasian: "Европеоидная",
+                ageLabel: "Параметр a (Возраст)",
+                illuminanceLabel: "Освещенность I (лк)",
+                refractiveLabel: "Рефракционное состояние R (D)",
+                calculateBtn: "Рассчитать коэффициент коррекции",
+                kTTitle: "Коэффициент коррекции пропускания глаза <i>k<sub>T</sub></i>",
+                kPTitle: "Коэффициент коррекции диаметра зрачка <i>k<sub>P</sub></i>",
+                kRTitle: "Коэффициент коррекции поглощения сетчатки <i>k<sub>R</sub></i>",
+                kTitle: "Общий коэффициент коррекции BLH <i>k</i>",
+                viewLabel: "Угол обзора",
+                colorLabel: "Цветовая схема",
+                sizeLabel: "Размер точек",
+                opacityLabel: "Прозрачность",
+                updateBtn: "Обновить вид",
+                infoTitle: "Инструкции:",
+                info1: "1. Введите значения возраста, освещенности и рефракционного состояния в калькуляторе для вычисления коэффициента коррекции <i>k</i>",
+                info2: "2. Рассчитанная точка будет выделена пульсирующим маркером в 3D-матрице",
+                info3: "3. Вид автоматически плавно вращается. Автоповорот останавливается при взаимодействии с визуализацией",
+                info4: "4. Используйте перетаскивание мышью для вращения, колесо мыши для масштабирования и перетаскивание правой кнопкой мыши для панорамирования",
+                info5: "5. Используйте элементы управления выше для настройки параметров отображения",
+                perspective: "Перспектива",
+                top: "Вид сверху",
+                side: "Вид сбоку",
+                front: "Вид спереди",
+                extended: "Расширенная цветовая схема",
+                viridis: "Viridis",
+                plasma: "Plasma",
+                small: "Маленький",
+                medium: "Средний",
+                large: "Большой",
+                xAxis: "Возраст (лет)",
+                yAxis: "Освещенность (лк)",
+                zAxis: "Рефракционная ошибка (D)",
+                colorbarTitle: "Значение коррекции",
+                rangeLabel: "Диапазон",
+                plotTitle: "Матрица коррекции опасности синего света для сетчатки"
+            },
+            fr: {
+                title: "Matrice de Correction du Risque Lumière Bleue Rétinien",
+                subtitle: "Âge (A:0-80 ans) × Éclairement (I:0-1000 lx) × Erreur de Réfraction (R:-12D à +6D)",
+                ethnicityLabel: "Ethnicité",
+                eastAsian: "Asiatique de l'Est",
+                caucasian: "Caucasien",
+                ageLabel: "Paramètre a (Âge)",
+                illuminanceLabel: "Éclairement I (lx)",
+                refractiveLabel: "État de Réfraction R (D)",
+                calculateBtn: "Calculer le Coefficient de Correction",
+                kTTitle: "Coefficient de Correction de Transmittance Oculaire <i>k<sub>T</sub></i>",
+                kPTitle: "Coefficient de Correction du Diamètre Pupillaire <i>k<sub>P</sub></i>",
+                kRTitle: "Coefficient de Correction d'Absorption Rétinienne <i>k<sub>R</sub></i>",
+                kTitle: "Coefficient de Correction BLH Total <i>k</i>",
+                viewLabel: "Angle de Vue",
+                colorLabel: "Schéma de Couleur",
+                sizeLabel: "Taille des Points",
+                opacityLabel: "Opacité",
+                updateBtn: "Mettre à Jour la Vue",
+                infoTitle: "Instructions:",
+                info1: "1. Entrez les valeurs d'âge, d'éclairement et d'erreur de réfraction dans la calculatrice pour calculer le coefficient de correction <i>k</i>",
+                info2: "2. Le point calculé sera mis en évidence avec un marqueur pulsant dans la matrice 3D",
+                info3: "3. La vue tourne automatiquement de manière fluide. La rotation automatique s'arrête lorsque vous interagissez avec la visualisation",
+                info4: "4. Utilisez le glissement de la souris pour faire pivoter, la molette de la souris pour zoomer et le clic droit pour déplacer",
+                info5: "5. Utilisez les commandes ci-dessus pour ajuster les paramètres d'affichage",
+                perspective: "Perspective",
+                top: "Vue de Dessus",
+                side: "Vue de Côté",
+                front: "Vue de Face",
+                extended: "Schéma de Couleur Étendu",
+                viridis: "Viridis",
+                plasma: "Plasma",
+                small: "Petit",
+                medium: "Moyen",
+                large: "Grand",
+                xAxis: "Âge (ans)",
+                yAxis: "Éclairement (lx)",
+                zAxis: "Erreur de Réfraction (D)",
+                colorbarTitle: "Valeur de Correction",
+                rangeLabel: "Plage",
+                plotTitle: "Matrice de Correction du Risque Lumière Bleue Rétinien"
+            }
+        };
+
+        // Set language for all UI elements
+        function setLanguage(lang) {
+            const t = translations[lang];
+            
+            // Update main title and subtitle
+            document.getElementById('main-title').innerHTML = t.title;
+            document.getElementById('subtitle').innerHTML = t.subtitle;
+            
+            // Update input labels
+            document.getElementById('ethnicity-label').textContent = t.ethnicityLabel;
+            document.getElementById('age-label').textContent = t.ageLabel;
+            document.getElementById('illuminance-label').textContent = t.illuminanceLabel;
+            document.getElementById('refractive-label').textContent = t.refractiveLabel;
+            
+            // Update ethnicity options
+            const ethnicitySelect = document.getElementById('ethnicity');
+            ethnicitySelect.options[0].text = t.eastAsian;
+            ethnicitySelect.options[1].text = t.caucasian;
+            
+            // Update calculate button
+            document.getElementById('calculate').textContent = t.calculateBtn;
+            
+            // Update result titles
+            document.getElementById('kT-title').innerHTML = t.kTTitle + ":";
+            document.getElementById('kp-title').innerHTML = t.kPTitle + ":";
+            document.getElementById('kR-title').innerHTML = t.kRTitle + ":";
+            document.getElementById('k-title').innerHTML = t.kTitle + ":";
+            
+            // Update control labels
+            document.getElementById('view-label').textContent = t.viewLabel;
+            document.getElementById('color-label').textContent = t.colorLabel;
+            document.getElementById('size-label').textContent = t.sizeLabel;
+            document.getElementById('opacity-label').textContent = t.opacityLabel;
+            
+            // Update update button
+            document.getElementById('update-btn').textContent = t.updateBtn;
+            
+            // Update info section
+            document.getElementById('info-title').textContent = t.infoTitle;
+            document.getElementById('info-1').innerHTML = t.info1;
+            document.getElementById('info-2').textContent = t.info2;
+            document.getElementById('info-3').textContent = t.info3;
+            document.getElementById('info-4').textContent = t.info4;
+            document.getElementById('info-5').textContent = t.info5;
+            
+            // Update select options
+            const viewSelect = document.getElementById('view-select');
+            viewSelect.options[0].text = t.perspective;
+            viewSelect.options[1].text = t.top;
+            viewSelect.options[2].text = t.side;
+            viewSelect.options[3].text = t.front;
+            
+            const colorScale = document.getElementById('color-scale');
+            colorScale.options[0].text = t.extended;
+            colorScale.options[1].text = t.viridis;
+            colorScale.options[2].text = t.plasma;
+            
+            const pointSize = document.getElementById('point-size');
+            pointSize.options[0].text = t.small;
+            pointSize.options[1].text = t.medium;
+            pointSize.options[2].text = t.large;
+            
+            // Update active button
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.lang === lang) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Update 3D plot labels if plot exists
+            const plotDiv = document.getElementById('plot');
+            if (plotDiv.data) {
+                Plotly.relayout(plotDiv, {
+                    'scene.xaxis.title': t.xAxis,
+                    'scene.yaxis.title': t.yAxis,
+                    'scene.zaxis.title': t.zAxis,
+                    'colorbar.title': t.colorbarTitle,
+                    'title': t.plotTitle
+                });
+            }
+        }
+
+        // Generate data points
+        function generateData() {
+            const aValues = [];
+            const iValues = [];
+            const rValues = [];
+            const kValues = [];
+            
+            for (let a = 0; a <= 80; a += 5) {
+                for (let i = 0; i <= 1000; i += 50) {
+                    for (let r = -12; r <= 6; r += 0.5) {
+                        const k = calculateK(a, i, r);
+                        
+                        aValues.push(a);
+                        iValues.push(i);
+                        rValues.push(r);
+                        kValues.push(k);
+                    }
+                }
+            }
+            
+            return { aValues, iValues, rValues, kValues };
+        }
+        
+        // Calculate K value with ethnicity adjustment
+        function calculateK(a, I, R) {
+            const ethnicity = document.getElementById('ethnicity').value;
+            const D_tau = calculateDtau(a);
+            const kT = Math.pow(10, -D_tau) / 0.4938;
+            
+            const D_s = calculateDs(I);
+            const D_p = calculateDp(a, I, R);
+            let kp = (D_p * D_p) / (D_s * D_s);
+            
+            const alpha_M = calculateAlphaM(a);
+            const kR = alpha_M / 68.4;
+            
+            // Apply ethnicity adjustment if Caucasian
+            if (ethnicity === 'caucasian') {
+                kp = kp * 0.97;
+            }
+            
+            return kT * kp * kR;
+        }
+        
+        function calculateDtau(a) {
+            const term1 = (0.15 + 0.000031 * a * a) * 0.624;
+            const term2 = 14.19 * 10.68 * Math.exp(-Math.pow(0.057 * 167, 2));
+            const term3 = (1.05 - 0.000063 * a * a) * 2.13 * Math.exp(-Math.pow(0.029 * 70, 2));
+            const term4 = (0.059 + 0.000186 * a * a) * 11.95 * Math.exp(-Math.pow(0.021 * 115, 2));
+            const term5 = (0.016 + 0.000132 * a * a) * 1.43 * Math.exp(-Math.pow(0.008 * 115, 2));
+            const term6 = 0.06;
+            
+            return term1 + term2 + term3 + term4 + term5 + term6;
+        }
+        
+        function calculateDs(I) {
+            return I < 40 ? 7.0 : 3.0;
+        }
+        
+        function calculateDp(a, I, R) {
+            const D_max = calculateDmax(a);
+            const delta_D = calculateDeltaD(a, I);
+            const D = D_max - delta_D;
+            const delta_DE = calculateDeltaDE(I);
+            const delta_DR = calculateDeltaDR(I, R);
+            
+            return D + delta_DE + delta_DR;
+        }
+        
+        function calculateDmax(a) {
+            if (a <= 20) {
+                return 6.57 + 0.308 * a - 0.0231 * a * a + 0.00059 * a * a * a;
+            } else {
+                return 8.3 * Math.exp(-0.0135 * (a - 20));
+            }
+        }
+        
+        function calculateDeltaD(a, I) {
+            if (I <= 100) {
+                return 1.15 * Math.exp(-0.005 * a) * Math.pow(I / 100, 0.4);
+            } else {
+                const k_a = a <= 40 ? 0.006 : 0.006 + 0.0001 * (a - 40);
+                return 6.0 * Math.exp(-k_a * a) * (1 - Math.exp(-0.006 * (I - 100)));
+            }
+        }
+        
+        function calculateDeltaDE(I) {
+            return 0.00011 * I + 0.13;
+        }
+        
+        function calculateDeltaDR(I, R) {
+            const denominator = 1 + Math.exp(0.1 * (I - 30));
+            
+            if (R < 0) {
+                const numerator = 0.55 * (1 - Math.exp(-0.25 * Math.abs(R))) - 
+                                  0.15 * (1 - Math.exp(-0.4 * Math.abs(R)));
+                return numerator / denominator;
+            } else {
+                const numerator = -0.30 * (1 - Math.exp(-0.15 * R));
+                return numerator / denominator;
+            }
+        }
+        
+        function calculateAlphaM(a) {
+            if (a <= 20) {
+                return -0.00375 * a * a * a + 0.15 * a * a + 0.45 * a + 60;
+            } else {
+                return 40 + 35 * Math.exp(-0.022 * (a - 20));
+            }
+        }
+
+        // Color scheme
+        function getDeepGreenColorScale(kMin, kMax) {
+            const normalize = (k) => Math.max(0, Math.min(1, (k - kMin) / (kMax - kMin)));
+            
+            return [
+                [normalize(0.0), '#006400'],
+                [normalize(0.3), '#004d00'],
+                [normalize(0.7), '#003300'],
+                [normalize(1.0), '#001a00'],
+                [normalize(1.1), '#ffffcc'],
+                [normalize(1.5), '#FFD700'],
+                [normalize(2.0), '#FFD700'],
+                [normalize(2.1), '#ffe4b5'],
+                [normalize(2.5), '#FFA500'],
+                [normalize(3.0), '#FF8C00'],
+                [normalize(3.1), '#add8e6'],
+                [normalize(3.5), '#1E90FF'],
+                [normalize(4.0), '#0000CD'],
+                [normalize(4.1), '#e6f7ff'],
+                [normalize(4.5), '#87CEEB'],
+                [normalize(5.0), '#4682B4'],
+                [normalize(5.1), '#b0c4de'],
+                [normalize(5.5), '#4169E1'],
+                [normalize(6.0), '#000080'],
+                [normalize(6.1), '#ffe6f2'],
+                [normalize(6.5), '#FFB6C1'],
+                [normalize(7.0), '#FF69B4'],
+                [normalize(7.1), '#ffd6e7'],
+                [normalize(7.5), '#FF82AB'],
+                [normalize(8.0), '#FF1493'],
+                [normalize(8.1), '#ffcccc'],
+                [normalize(8.5), '#FF6347'],
+                [normalize(9.0), '#FF0000'],
+                [normalize(9.1), '#e6cccc'],
+                [normalize(9.5), '#CD5C5C'],
+                [normalize(10.0), '#8B0000'],
+                [normalize(10.1), '#e6ccff'],
+                [normalize(10.5), '#9370DB'],
+                [normalize(11.0), '#800080'],
+                [normalize(11.1), '#d9b3ff'],
+                [normalize(11.5), '#9932CC'],
+                [normalize(12.0), '#4B0082']
+            ];
+        }
+
+        function getColorScale(kMin, kMax) {
+            const colorScheme = document.getElementById('color-scale').value;
+            
+            if (colorScheme === 'Viridis') {
+                return 'Viridis';
+            } else if (colorScheme === 'Plasma') {
+                return 'Plasma';
+            } else {
+                return getDeepGreenColorScale(kMin, kMax);
+            }
+        }
+
+        function getCurrentOpacity() {
+            return parseFloat(document.getElementById('opacity-slider').value);
+        }
+
+        function updateView(layout) {
+            const viewSelect = document.getElementById('view-select');
+            const selectedView = viewSelect.value;
+            
+            switch(selectedView) {
+                case 'top':
+                    layout.scene.camera = { eye: { x: 0, y: 0, z: 2 } };
+                    break;
+                case 'side':
+                    layout.scene.camera = { eye: { x: 2, y: 0, z: 0 } };
+                    break;
+                case 'front':
+                    layout.scene.camera = { eye: { x: 0, y: 2, z: 0 } };
+                    break;
+                default: // perspective
+                    layout.scene.camera = { eye: { x: 1.5, y: 1.5, z: 1 } };
+            }
+        }
+
+        function startAutoRotation(plotDiv) {
+            if (autoRotateInterval) {
+                clearInterval(autoRotateInterval);
+            }
+            
+            isAutoRotating = true;
+            let rotationAngle = 0;
+            
+            autoRotateInterval = setInterval(() => {
+                rotationAngle += rotationSpeed;
+                Plotly.relayout(plotDiv, {
+                    'scene.camera': {
+                        eye: {
+                            x: 1.5 * Math.cos(rotationAngle * Math.PI / 180),
+                            y: 1.5 * Math.sin(rotationAngle * Math.PI / 180),
+                            z: 1
+                        }
+                    }
+                });
+            }, 16);
+        }
+
+        function stopAutoRotation() {
+            if (autoRotateInterval) {
+                clearInterval(autoRotateInterval);
+                autoRotateInterval = null;
+            }
+            isAutoRotating = false;
+        }
+
+        function createPlot() {
+            plotData = generateData();
+            const kMin = Math.min(...plotData.kValues);
+            const kMax = Math.max(...plotData.kValues);
+            const opacity = getCurrentOpacity();
+            const lang = document.querySelector('.language-btn.active').dataset.lang;
+            const t = translations[lang];
+            
+            const trace = {
+                x: plotData.aValues,
+                y: plotData.iValues,
+                z: plotData.rValues,
+                mode: 'markers',
+                marker: {
+                    size: parseInt(document.getElementById('point-size').value),
+                    color: plotData.kValues,
+                    colorscale: getColorScale(kMin, kMax),
+                    cmin: kMin,
+                    cmax: kMax,
+                    opacity: opacity,
+                    showscale: true,
+                    colorbar: {
+                        title: t.colorbarTitle,
+                        thickness: 15,
+                        len: 0.6,
+                        titleside: 'right'
+                    }
+                },
+                type: 'scatter3d',
+                text: plotData.kValues.map((k, index) => 
+                    `${t.colorbarTitle}: ${k.toFixed(4)}<br>${t.xAxis.split(' ')[0]}: ${plotData.aValues[index]}<br>${t.yAxis.split(' ')[0]}: ${plotData.iValues[index]}<br>${t.zAxis.split(' ')[0]}: ${plotData.rValues[index]}`
+                ),
+                hoverinfo: 'text'
+            };
+            
+            const layout = {
+                title: `${t.plotTitle}`,
+                scene: {
+                    xaxis: { title: t.xAxis },
+                    yaxis: { title: t.yAxis },
+                    zaxis: { title: t.zAxis },
+                    camera: {
+                        eye: { x: 1.5, y: 1.5, z: 1 }
+                    }
+                },
+                margin: { l: 0, r: 0, b: 0, t: 50 },
+                height: 500
+            };
+            
+            const plotDiv = document.getElementById('plot');
+            Plotly.newPlot(plotDiv, [trace], layout);
+            
+            startAutoRotation(plotDiv);
+            
+            plotDiv.on('plotly_click', stopAutoRotation);
+            plotDiv.on('plotly_hover', stopAutoRotation);
+            plotDiv.on('plotly_relayout', function(eventData) {
+                if (eventData['scene.camera'] && isAutoRotating) {
+                    stopAutoRotation();
+                }
+            });
+        }
+        
+        function highlightPoint(a, I, R, k) {
+            const plotDiv = document.getElementById('plot');
+            const lang = document.querySelector('.language-btn.active').dataset.lang;
+            const t = translations[lang];
+            
+            if (currentHighlightPoint) {
+                Plotly.deleteTraces(plotDiv, 1);
+            }
+            
+            const highlightTrace = {
+                x: [a],
+                y: [I],
+                z: [R],
+                mode: 'markers',
+                marker: {
+                    size: 12,
+                    color: '#FF0000',
+                    symbol: 'diamond',
+                    line: {
+                        color: '#FFFFFF',
+                        width: 2
+                    },
+                    opacity: 1
+                },
+                type: 'scatter3d',
+                text: [`${t.colorbarTitle}: ${k.toFixed(4)}<br>${t.xAxis.split(' ')[0]}: ${a}<br>${t.yAxis.split(' ')[0]}: ${I}<br>${t.zAxis.split(' ')[0]}: ${R}`],
+                hoverinfo: 'text',
+                name: 'k Point'
+            };
+            
+            Plotly.addTraces(plotDiv, highlightTrace);
+            currentHighlightPoint = highlightTrace;
+            
+            let pulseDirection = 1;
+            let pulseSize = 12;
+            
+            const pulseInterval = setInterval(() => {
+                pulseSize += pulseDirection * 0.5;
+                
+                if (pulseSize >= 15) pulseDirection = -1;
+                if (pulseSize <= 10) pulseDirection = 1;
+                
+                Plotly.restyle(plotDiv, {
+                    'marker.size': [pulseSize]
+                }, 1);
+            }, 100);
+            
+            setTimeout(() => {
+                clearInterval(pulseInterval);
+            }, 10000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const opacitySlider = document.getElementById('opacity-slider');
+            const opacityValue = document.getElementById('opacity-value');
+            
+            opacitySlider.addEventListener('input', function() {
+                opacityValue.textContent = Math.round(this.value * 100) + '%';
+            });
+            
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setLanguage(this.dataset.lang);
+                });
+            });
+            
+            createPlot();
+            
+            document.getElementById('calculate').addEventListener('click', function() {
+                const a = parseFloat(document.getElementById('a').value);
+                const I = parseFloat(document.getElementById('I').value);
+                const R = parseFloat(document.getElementById('R').value);
+                const ethnicity = document.getElementById('ethnicity').value;
+                
+                if (isNaN(a) || isNaN(I) || isNaN(R)) {
+                    alert("Please enter valid numerical values!");
+                    return;
+                }
+                
+                if (a < 0 || a > 80) {
+                    alert("Age must be between 0 and 80 years!");
+                    return;
+                }
+                if (I < 0 || I > 1000) {
+                    alert("Illuminance must be between 0 and 1000 lx!");
+                    return;
+                }
+                if (R < -12 || R > 6) {
+                    alert("Refractive error must be between -12D and +6D!");
+                    return;
+                }
+                
+                const D_tau = calculateDtau(a);
+                const kT = Math.pow(10, -D_tau) / 0.4938;
+                
+                const D_s = calculateDs(I);
+                const D_p = calculateDp(a, I, R);
+                let kp = (D_p * D_p) / (D_s * D_s);
+                
+                const alpha_M = calculateAlphaM(a);
+                const kR = alpha_M / 68.4;
+                
+                // Apply ethnicity adjustment if Caucasian
+                if (ethnicity === 'caucasian') {
+                    kp = kp * 0.97;
+                }
+                
+                const k = kT * kp * kR;
+                
+                const total = kT + kp + kR;
+                const kT_percentage = (kT / total * 100).toFixed(2);
+                const kp_percentage = (kp / total * 100).toFixed(2);
+                const kR_percentage = (kR / total * 100).toFixed(2);
+                
+                document.getElementById('kT-value').textContent = kT.toFixed(6);
+                document.getElementById('kp-value').textContent = kp.toFixed(6);
+                document.getElementById('kR-value').textContent = kR.toFixed(6);
+                document.getElementById('k-value').textContent = k.toFixed(6);
+                
+                document.getElementById('kT-percentage').textContent = `Accounts for ${kT_percentage}% of total correction`;
+                document.getElementById('kp-percentage').textContent = `Accounts for ${kp_percentage}% of total correction`;
+                document.getElementById('kR-percentage').textContent = `Accounts for ${kR_percentage}% of total correction`;
+                
+                document.getElementById('results').classList.remove('hidden');
+                
+                const kDisplay = document.getElementById('k-display');
+                kDisplay.classList.remove('hidden');
+                kDisplay.innerHTML = `<div class="k-value-display ${k <= 1 ? 'k-value-green' : 'k-value-red'}">BLH Correction Coefficient <i>k</i> = ${k.toFixed(6)}</div>`;
+                
+                highlightPoint(a, I, R, k);
+            });
+            
+            document.getElementById('update-btn').addEventListener('click', function() {
+                const plotDiv = document.getElementById('plot');
+                plotDiv.innerHTML = '<div style="text-align:center; padding:50px;">Updating data...</div>';
+                
+                setTimeout(function() {
+                    Plotly.deleteTraces(plotDiv, 0);
+                    
+                    const data = generateData();
+                    const kMin = Math.min(...data.kValues);
+                    const kMax = Math.max(...data.kValues);
+                    const opacity = getCurrentOpacity();
+                    const lang = document.querySelector('.language-btn.active').dataset.lang;
+                    const t = translations[lang];
+                    
+                    const trace = {
+                        x: data.aValues,
+                        y: data.iValues,
+                        z: data.rValues,
+                        mode: 'markers',
+                        marker: {
+                            size: parseInt(document.getElementById('point-size').value),
+                            color: data.kValues,
+                            colorscale: getColorScale(kMin, kMax),
+                            cmin: kMin,
+                            cmax: kMax,
+                            opacity: opacity,
+                            showscale: true,
+                            colorbar: {
+                                title: t.colorbarTitle,
+                                thickness: 15,
+                                len: 0.6,
+                                titleside: 'right'
+                            }
+                        },
+                        type: 'scatter3d',
+                        text: data.kValues.map((k, index) => 
+                            `${t.colorbarTitle}: ${k.toFixed(4)}<br>${t.xAxis.split(' ')[0]}: ${data.aValues[index]}<br>${t.yAxis.split(' ')[0]}: ${data.iValues[index]}<br>${t.zAxis.split(' ')[0]}: ${data.rValues[index]}`
+                        ),
+                        hoverinfo: 'text'
+                    };
+                    
+                    Plotly.addTraces(plotDiv, trace);
+                    
+                    const layout = {
+                        scene: {
+                            xaxis: { title: t.xAxis },
+                            yaxis: { title: t.yAxis },
+                            zaxis: { title: t.zAxis }
+                        }
+                    };
+                    
+                    updateView(layout);
+                    Plotly.relayout(plotDiv, layout);
+                    
+                    startAutoRotation(plotDiv);
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
